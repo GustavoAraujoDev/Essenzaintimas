@@ -5,7 +5,7 @@
 // CONFIGURAÇÃO
 // ==========================================
 
-const API_URL = "https://essenzaintimasapi.onrender.com";
+const API_URL = "https://essenzaintimasapi.vercel.app";
 
 const AUDIT_ENDPOINT = `${API_URL}/products/audit/logs`;
 
