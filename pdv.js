@@ -5,6 +5,15 @@
    CONFIGURAÇÃO
    ========================================================= */
 
+
+  const toast = new Toasty({
+  transition: "slideRightFade",
+  duration: 3500,
+  autoClose: true,
+  progressBar: true,
+  enableSounds: false
+});
+
   const API_BASE = "https://essenzaintimasapi.vercel.app";
 
 const ENDPOINTS = {
@@ -1161,9 +1170,16 @@ async function carregarProdutosSilencioso() {
    ========================================================= */
 
 function mostrarAviso(mensagem, tipo = "info") {
-  const notice = $("notice");
-  notice.className = `notice show ${tipo}`;
-  notice.textContent = mensagem;
+  const metodos = {
+    success: "success",
+    warning: "warning",
+    error: "error",
+    info: "info"
+  };
+
+  const metodo = metodos[tipo] || "info";
+
+  toast[metodo](mensagem);
 }
 
 function configurarEventos() {
