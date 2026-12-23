@@ -14,7 +14,7 @@
  */
 
 const API_BASE = (
-  "https://essenzaintimasapi.onrender.com"
+  "https://essenzaintimasapi.vercel.app"
 ).replace(/\/+$/, "");
 
 const RELATORIO_BASE = (
