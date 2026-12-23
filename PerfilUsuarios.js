@@ -6,7 +6,7 @@
   // CONFIGURAÇÃO
   // =========================================================
 
-  const API_BASE_URL = "https://essenzaintimasapi.onrender.com/products";
+  const API_BASE_URL = "https://essenzaintimasapi.vercel.app/products";
 
   const ENDPOINTS = {
     profile: "/users/me",
