@@ -5,7 +5,7 @@
    CONFIGURAÇÃO
    ========================================================= */
 
-  const API_BASE = "https://essenzaintimasapi.onrender.com";
+  const API_BASE = "https://essenzaintimasapi.vercel.app";
 
 const ENDPOINTS = {
   produtos: `${API_BASE}/products`,
