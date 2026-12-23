@@ -2,7 +2,7 @@
 "use strict";
 
 const API_BASE =
-  "https://essenzaintimasapi.onrender.com/products";
+  "https://essenzaintimasapi.vercel.app/products";
 
 const REGISTER_ENDPOINT = `${API_BASE}/auth/registrar`;
 const ME_ENDPOINT = `${API_BASE}/users/me`;
