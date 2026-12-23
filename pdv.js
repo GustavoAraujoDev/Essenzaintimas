@@ -436,10 +436,9 @@ function renderizarProdutos() {
 
     return `
       <article
-        class="bg-white border border-[#E8DED5] rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:shadow-lg hover:-translate-y-1"
-        data-product-id="${escaparHTML(id)}"
-      >
-
+  class="product bg-white border border-[#E8DED5] rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:shadow-lg hover:-translate-y-1"
+  data-product-id="${escaparHTML(id)}"
+>
         <!-- FOTO -->
         <div class="relative w-full h-48 sm:h-56 bg-[#F8F5F2] flex items-center justify-center overflow-hidden">
 
