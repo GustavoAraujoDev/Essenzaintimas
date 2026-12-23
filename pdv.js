@@ -689,6 +689,7 @@ function calcularTotalCentavos() {
 }
 
 
+
 function renderizarCarrinho() {
   const container = $("cartItems");
 
@@ -700,9 +701,11 @@ function renderizarCarrinho() {
         <div class="w-16 h-16 rounded-2xl bg-[#F8F5F2] flex items-center justify-center mb-4">
           <i class="fa-solid fa-cart-shopping text-2xl text-[#9E7960]"></i>
         </div>
+
         <h3 class="text-base font-bold text-[#26211E]">
           Seu carrinho está vazio
         </h3>
+
         <p class="text-sm text-gray-500 mt-2">
           Adicione produtos para começar seu pedido.
         </p>
@@ -710,21 +713,31 @@ function renderizarCarrinho() {
     `;
   } else {
     container.innerHTML = state.carrinho.map((item) => {
-      const imagem = item.images || item.imagem || item.imagemUrl || item.foto || "";
+
+      // Recupera o produto original
+      const produtoOriginal = state.produtos.find(
+        (produto) => idProduto(produto) === item.productId
+      );
+
+      // Recupera a imagem
+      const imagem =
+        item.imagem ||
+        obterImagemProduto(produtoOriginal);
+
       const chave = escaparHTML(item.chave);
       const nome = escaparHTML(item.nome);
 
-      const quantidadeItem = Number(item.quantidade);
-      const precoUnitario = Number(item.precoUnitario);
+      const quantidade = Number(item.quantidade);
+      const preco = Number(item.precoUnitario);
 
       return `
         <article
-          class="flex gap-4 p-3 sm:p-4 mb-3 bg-white border border-[#E8DED5] rounded-2xl hover:shadow-sm transition-all"
+          class="flex gap-3 sm:gap-4 p-3 mb-3 bg-white border border-[#E8DED5] rounded-2xl shadow-sm"
           data-cart-item="${chave}"
         >
 
           <!-- IMAGEM -->
-          <div class="w-20 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-[#F8F5F2] border border-[#E8DED5]">
+          <div class="w-24 h-28 sm:w-28 sm:h-32 shrink-0 rounded-xl overflow-hidden bg-[#F8F5F2] border border-[#E8DED5]">
 
             ${
               imagem
@@ -733,7 +746,7 @@ function renderizarCarrinho() {
                     src="${escaparHTML(imagem)}"
                     alt="${nome}"
                     loading="lazy"
-                    class="w-full h-full object-cover"
+                    class="w-full h-full object-contain p-1"
                     onerror="
                       this.style.display='none';
                       this.nextElementSibling.style.display='flex';
@@ -744,7 +757,7 @@ function renderizarCarrinho() {
             }
 
             <div
-              class="w-full h-full items-center justify-center text-[#C8A99A] text-2xl"
+              class="w-full h-full items-center justify-center text-[#C8A99A] text-3xl"
               style="display:${imagem ? "none" : "flex"}"
             >
               <i class="fa-solid fa-image"></i>
@@ -752,10 +765,10 @@ function renderizarCarrinho() {
 
           </div>
 
-          <!-- INFORMAÇÕES -->
+          <!-- DETALHES -->
           <div class="flex-1 min-w-0 flex flex-col justify-between gap-3">
 
-            <div class="min-w-0">
+            <div>
 
               <h3 class="text-sm sm:text-base font-bold text-[#26211E] leading-snug">
                 ${nome}
@@ -764,7 +777,7 @@ function renderizarCarrinho() {
               ${
                 item.nomeVariante
                   ? `
-                    <span class="inline-block mt-2 px-2 py-1 rounded-md bg-[#F8F5F2] text-xs font-medium text-[#9E7960]">
+                    <span class="inline-block mt-2 px-2 py-1 rounded-md bg-[#F8F5F2] text-xs font-semibold text-[#9E7960]">
                       ${escaparHTML(item.nomeVariante)}
                     </span>
                   `
@@ -772,29 +785,29 @@ function renderizarCarrinho() {
               }
 
               <p class="text-xs text-gray-500 mt-2">
-                ${moeda(precoUnitario)} por unidade
+                ${moeda(preco)} por unidade
               </p>
 
             </div>
 
-            <!-- CONTROLES -->
-            <div class="flex items-center justify-between flex-wrap gap-2">
+            <!-- QUANTIDADE E TOTAL -->
+            <div class="flex items-center justify-between gap-2 flex-wrap">
 
-              <div class="flex items-center gap-3 bg-[#F8F5F2] rounded-xl p-1">
+              <div class="flex items-center gap-2 bg-[#F8F5F2] rounded-xl p-1">
 
                 <button
                   type="button"
                   data-action="minus"
                   data-key="${chave}"
                   aria-label="Diminuir quantidade"
-                  ${quantidadeItem <= 1 ? "disabled" : ""}
-                  class="w-8 h-8 rounded-lg flex items-center justify-center text-[#26211E] hover:bg-[#E8DED5] disabled:opacity-30 transition"
+                  ${quantidade <= 1 ? "disabled" : ""}
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-[#26211E] hover:bg-[#E8DED5] disabled:opacity-30"
                 >
                   <i class="fa-solid fa-minus text-xs"></i>
                 </button>
 
-                <strong class="text-sm text-[#26211E] min-w-4 text-center">
-                  ${quantidadeItem}
+                <strong class="text-sm text-[#26211E] min-w-5 text-center">
+                  ${quantidade}
                 </strong>
 
                 <button
@@ -802,17 +815,17 @@ function renderizarCarrinho() {
                   data-action="plus"
                   data-key="${chave}"
                   aria-label="Aumentar quantidade"
-                  class="w-8 h-8 rounded-lg flex items-center justify-center text-[#26211E] hover:bg-[#E8DED5] transition"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-[#26211E] hover:bg-[#E8DED5]"
                 >
                   <i class="fa-solid fa-plus text-xs"></i>
                 </button>
 
               </div>
 
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2">
 
                 <strong class="text-sm sm:text-base font-bold text-[#26211E]">
-                  ${moeda(precoUnitario * quantidadeItem)}
+                  ${moeda(preco * quantidade)}
                 </strong>
 
                 <button
@@ -820,7 +833,7 @@ function renderizarCarrinho() {
                   data-action="remove"
                   data-key="${chave}"
                   aria-label="Remover produto"
-                  class="w-8 h-8 rounded-lg flex items-center justify-center text-[#A16C60] hover:bg-red-50 hover:text-red-600 transition"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-[#A16C60] hover:bg-red-50 hover:text-red-600"
                 >
                   <i class="fa-regular fa-trash-can"></i>
                 </button>
@@ -845,7 +858,9 @@ function renderizarCarrinho() {
   $("cartCount").textContent = quantidade;
 
   // SUBTOTAL
-  $("subtotal").textContent = moeda(reais(subtotalCentavos()));
+  $("subtotal").textContent = moeda(
+    reais(subtotalCentavos())
+  );
 
   // TOTAL
   const total = calcularTotalCentavos();
