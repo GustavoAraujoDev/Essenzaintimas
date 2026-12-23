@@ -1,4 +1,4 @@
-const API_URL = "https://essenzaintimasapi.onrender.com/taxas";
+const API_URL = "https://essenzaintimasapi.vercel.app/taxas";
 
 let state = {
   taxas: [],
