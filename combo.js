@@ -1,4 +1,4 @@
-const API_URL = "https://essenzaintimasapi.onrender.com/products";
+const API_URL = "https://essenzaintimasapi.vercel.app/products";
 let allProducts = [];
 let selectedItems = [];
 
