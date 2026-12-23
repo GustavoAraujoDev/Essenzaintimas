@@ -575,57 +575,176 @@ function calcularTotalCentavos() {
   return subtotal - desconto + acrescimo;
 }
 
+
 function renderizarCarrinho() {
   const container = $("cartItems");
 
+  if (!container) return;
+
   if (!state.carrinho.length) {
-    container.innerHTML =
-      '<div class="empty">Seu carrinho está vazio.</div>';
-  } else {
-    container.innerHTML = state.carrinho.map((item) => `
-      <div class="cart-item">
-        <div class="cart-item-title">${escaparHTML(item.nome)}</div>
-        <div class="cart-item-meta">
-          ${item.nomeVariante ? `${escaparHTML(item.nomeVariante)} · ` : ""}
-          ${moeda(item.precoUnitario)} cada
+    container.innerHTML = `
+      <div class="flex flex-col items-center justify-center py-12 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-[#F8F5F2] flex items-center justify-center mb-4">
+          <i class="fa-solid fa-cart-shopping text-2xl text-[#9E7960]"></i>
         </div>
-        <div class="cart-item-row">
-          <div class="quantity">
-            <button type="button" data-action="minus"
-              data-key="${escaparHTML(item.chave)}">−</button>
-            <strong>${item.quantidade}</strong>
-            <button type="button" data-action="plus"
-              data-key="${escaparHTML(item.chave)}">+</button>
-          </div>
-          <strong>${moeda(item.precoUnitario * item.quantidade)}</strong>
-        </div>
-        <div style="text-align:right;margin-top:6px">
-          <button class="remove" type="button"
-            data-action="remove"
-            data-key="${escaparHTML(item.chave)}">
-            Remover
-          </button>
-        </div>
+        <h3 class="text-base font-bold text-[#26211E]">
+          Seu carrinho está vazio
+        </h3>
+        <p class="text-sm text-gray-500 mt-2">
+          Adicione produtos para começar seu pedido.
+        </p>
       </div>
-    `).join("");
+    `;
+  } else {
+    container.innerHTML = state.carrinho.map((item) => {
+      const imagem = item.images || item.imagem || item.imagemUrl || item.foto || "";
+      const chave = escaparHTML(item.chave);
+      const nome = escaparHTML(item.nome);
+
+      const quantidadeItem = Number(item.quantidade);
+      const precoUnitario = Number(item.precoUnitario);
+
+      return `
+        <article
+          class="flex gap-4 p-3 sm:p-4 mb-3 bg-white border border-[#E8DED5] rounded-2xl hover:shadow-sm transition-all"
+          data-cart-item="${chave}"
+        >
+
+          <!-- IMAGEM -->
+          <div class="w-20 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-[#F8F5F2] border border-[#E8DED5]">
+
+            ${
+              imagem
+                ? `
+                  <img
+                    src="${escaparHTML(imagem)}"
+                    alt="${nome}"
+                    loading="lazy"
+                    class="w-full h-full object-cover"
+                    onerror="
+                      this.style.display='none';
+                      this.nextElementSibling.style.display='flex';
+                    "
+                  >
+                `
+                : ""
+            }
+
+            <div
+              class="w-full h-full items-center justify-center text-[#C8A99A] text-2xl"
+              style="display:${imagem ? "none" : "flex"}"
+            >
+              <i class="fa-solid fa-image"></i>
+            </div>
+
+          </div>
+
+          <!-- INFORMAÇÕES -->
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-3">
+
+            <div class="min-w-0">
+
+              <h3 class="text-sm sm:text-base font-bold text-[#26211E] leading-snug">
+                ${nome}
+              </h3>
+
+              ${
+                item.nomeVariante
+                  ? `
+                    <span class="inline-block mt-2 px-2 py-1 rounded-md bg-[#F8F5F2] text-xs font-medium text-[#9E7960]">
+                      ${escaparHTML(item.nomeVariante)}
+                    </span>
+                  `
+                  : ""
+              }
+
+              <p class="text-xs text-gray-500 mt-2">
+                ${moeda(precoUnitario)} por unidade
+              </p>
+
+            </div>
+
+            <!-- CONTROLES -->
+            <div class="flex items-center justify-between flex-wrap gap-2">
+
+              <div class="flex items-center gap-3 bg-[#F8F5F2] rounded-xl p-1">
+
+                <button
+                  type="button"
+                  data-action="minus"
+                  data-key="${chave}"
+                  aria-label="Diminuir quantidade"
+                  ${quantidadeItem <= 1 ? "disabled" : ""}
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-[#26211E] hover:bg-[#E8DED5] disabled:opacity-30 transition"
+                >
+                  <i class="fa-solid fa-minus text-xs"></i>
+                </button>
+
+                <strong class="text-sm text-[#26211E] min-w-4 text-center">
+                  ${quantidadeItem}
+                </strong>
+
+                <button
+                  type="button"
+                  data-action="plus"
+                  data-key="${chave}"
+                  aria-label="Aumentar quantidade"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-[#26211E] hover:bg-[#E8DED5] transition"
+                >
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+
+              </div>
+
+              <div class="flex items-center gap-3">
+
+                <strong class="text-sm sm:text-base font-bold text-[#26211E]">
+                  ${moeda(precoUnitario * quantidadeItem)}
+                </strong>
+
+                <button
+                  type="button"
+                  data-action="remove"
+                  data-key="${chave}"
+                  aria-label="Remover produto"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-[#A16C60] hover:bg-red-50 hover:text-red-600 transition"
+                >
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </article>
+      `;
+    }).join("");
   }
 
+  // QUANTIDADE TOTAL
   const quantidade = state.carrinho.reduce(
-    (soma, item) => soma + item.quantidade,
+    (soma, item) => soma + Number(item.quantidade || 0),
     0
   );
 
   $("cartCount").textContent = quantidade;
+
+  // SUBTOTAL
   $("subtotal").textContent = moeda(reais(subtotalCentavos()));
 
+  // TOTAL
   const total = calcularTotalCentavos();
 
   $("total").textContent = Number.isFinite(total)
     ? moeda(reais(total))
     : "Valor inválido";
 
+  // TROCO
   atualizarTroco();
 }
+
 
 /* =========================================================
    PAGAMENTO
