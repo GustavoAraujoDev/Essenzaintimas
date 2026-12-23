@@ -318,48 +318,90 @@ function renderizarCategorias() {
   }
 }
 
+
+function obterImagemProduto(produto, variante = null) {
+  if (!produto) return "";
+
+  const imagensVariante = variante?.images;
+  const imagensProduto = produto.images;
+
+  const imagem =
+    (Array.isArray(imagensVariante) ? imagensVariante[0] : imagensVariante) ||
+    (Array.isArray(imagensProduto) ? imagensProduto[0] : imagensProduto) ||
+    produto.imagem ||
+    produto.imagemUrl ||
+    produto.foto ||
+    "";
+
+  return typeof imagem === "string" ? imagem.trim() : "";
+}
+
+
+
 function renderizarProdutos() {
   const grid = $("productGrid");
+
+  if (!grid) return;
+
   const busca = $("search").value
     .trim()
     .toLocaleLowerCase("pt-BR");
+
   const categoriaSelecionada = $("categoryFilter").value;
+
   const produtos = state.produtos.filter((produto) => {
     const correspondeNome = nomeProduto(produto)
       .toLocaleLowerCase("pt-BR")
       .includes(busca);
+
     const correspondeCategoria =
       !categoriaSelecionada ||
       categoriaProduto(produto) === categoriaSelecionada;
+
     return correspondeNome && correspondeCategoria;
   });
+
   if (!produtos.length) {
-    grid.innerHTML =
-      '<div class="empty-products">Nenhum produto encontrado.</div>';
+    grid.innerHTML = `
+      <div class="col-span-full flex flex-col items-center py-12 text-center">
+        <i class="fa-solid fa-box-open text-4xl text-[#C8A99A] mb-3"></i>
+        <p class="text-sm text-gray-500">
+          Nenhum produto encontrado.
+        </p>
+      </div>
+    `;
     return;
   }
+
   grid.innerHTML = produtos.map((produto) => {
     const id = idProduto(produto);
     const nome = nomeProduto(produto);
     const categoria = categoriaProduto(produto);
+    const imagem = obterImagemProduto(produto);
+
     const variantes = variantesProduto(produto);
+
     const estoque = variantes.length
       ? variantes.reduce(
           (total, variante) => total + estoqueSku(variante),
           0
         )
       : estoqueProduto(produto);
+
     const temVariantes = variantes.length > 0;
+
     const primeiraVarianteDisponivel = temVariantes
       ? variantes.find((variante) => estoqueSku(variante) > 0)
       : null;
+
     const precoExibido = primeiraVarianteDisponivel
       ? precoSku(primeiraVarianteDisponivel, produto)
       : precoProduto(produto);
+
     const opcoesSku = temVariantes
       ? `
         <select
-          class="field sku-selector"
+          class="field sku-selector w-full"
           data-product-id="${escaparHTML(id)}"
           aria-label="Selecione o tamanho de ${escaparHTML(nome)}"
         >
@@ -367,6 +409,7 @@ function renderizarProdutos() {
             const sku = idSku(variante);
             const disponivel = estoqueSku(variante) > 0;
             const preco = precoSku(variante, produto);
+
             return `
               <option
                 value="${escaparHTML(sku)}"
@@ -381,45 +424,102 @@ function renderizarProdutos() {
               >
                 ${escaparHTML(nomeSku(variante))}
                 — ${moeda(preco)}
-                ${
-                  disponivel
-                    ? `(${estoqueSku(variante)} un.)`
-                    : "(esgotado)"
-                }
+                ${disponivel
+                  ? `(${estoqueSku(variante)} un.)`
+                  : "(esgotado)"}
               </option>
             `;
           }).join("")}
         </select>
       `
       : "";
+
     return `
       <article
-        class="product"
+        class="bg-white border border-[#E8DED5] rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:shadow-lg hover:-translate-y-1"
         data-product-id="${escaparHTML(id)}"
       >
-        <div class="product-category">
-          ${escaparHTML(categoria)}
+
+        <!-- FOTO -->
+        <div class="relative w-full h-48 sm:h-56 bg-[#F8F5F2] flex items-center justify-center overflow-hidden">
+
+          ${
+            imagem
+              ? `
+                <img
+                  src="${escaparHTML(imagem)}"
+                  alt="${escaparHTML(nome)}"
+                  loading="lazy"
+                  class="w-full h-full object-contain p-3"
+                  onerror="
+                    this.style.display='none';
+                    this.nextElementSibling.style.display='flex';
+                  "
+                >
+              `
+              : ""
+          }
+
+          <div
+            class="w-full h-full items-center justify-center text-[#C8A99A] text-4xl"
+            style="display:${imagem ? "none" : "flex"}"
+          >
+            <i class="fa-solid fa-image"></i>
+          </div>
+
+          <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-[#9E7960] text-xs font-semibold px-3 py-1.5 rounded-full">
+            ${escaparHTML(categoria)}
+          </span>
+
         </div>
-        <h3>${escaparHTML(nome)}</h3>
-        <div class="price">
-          ${moeda(precoExibido)}
+
+        <!-- INFORMAÇÕES -->
+        <div class="p-4 flex flex-col flex-1">
+
+          <h3 class="text-sm sm:text-base font-bold text-[#26211E] leading-snug line-clamp-2 min-h-10">
+            ${escaparHTML(nome)}
+          </h3>
+
+          <div class="mt-3">
+            <span class="text-xl font-bold text-[#26211E]">
+              ${moeda(precoExibido)}
+            </span>
+          </div>
+
+          <div class="mt-2 mb-4">
+            <span class="inline-flex items-center gap-2 text-xs font-medium ${
+              estoque <= 3
+                ? "text-red-600"
+                : "text-green-700"
+            }">
+              <i class="fa-solid fa-circle text-[7px]"></i>
+              ${estoque} unidade(s) em estoque
+            </span>
+          </div>
+
+          <div class="mt-auto space-y-3">
+
+            ${opcoesSku}
+
+            <button
+              type="button"
+              class="btn btn-primary btn-full add-product w-full"
+              data-product-id="${escaparHTML(id)}"
+              ${estoque <= 0 ? "disabled" : ""}
+            >
+              <i class="fa-solid fa-cart-plus mr-2"></i>
+              Adicionar ao carrinho
+            </button>
+
+          </div>
+
         </div>
-        <div class="stock ${estoque <= 3 ? "low" : ""}">
-          ${estoque} unidade(s) em estoque
-        </div>
-        ${opcoesSku}
-        <button
-          type="button"
-          class="btn btn-primary btn-full add-product"
-          data-product-id="${escaparHTML(id)}"
-          ${estoque <= 0 ? "disabled" : ""}
-        >
-          Adicionar
-        </button>
+
       </article>
     `;
   }).join("");
 }
+
 
 /* =========================================================
    CARRINHO
@@ -428,100 +528,113 @@ function renderizarProdutos() {
 function chaveCarrinho(productId, skuId) {
   return `${productId}::${skuId || "SEM_SKU"}`;
 }
+
+
 function adicionarProduto(produto, variante = null) {
-  
   try {
     if (!produto) {
-      alert("ERRO: O objeto produto está vazio.");
       mostrarAviso("Produto inválido.", "error");
       return;
     }
+
     const productId = idProduto(produto);
-    
+
     if (!productId) {
-      alert("ERRO: Produto sem identificador.");
       mostrarAviso(
         "O produto não possui um identificador válido.",
         "error"
       );
       return;
     }
+
     const sku = variante ? idSku(variante) : null;
-    
+
     if (variante && !sku) {
-      alert("ERRO: A variação não possui ID.");
       mostrarAviso(
         "A variação não possui um identificador válido.",
         "error"
       );
       return;
     }
+
     const estoque = variante
       ? estoqueSku(variante)
       : estoqueProduto(produto);
+
     const preco = variante
       ? precoSku(variante, produto)
       : precoProduto(produto);
-    
+
     if (!Number.isFinite(estoque) || estoque <= 0) {
-      alert("ERRO: Estoque inválido ou zerado.");
-      mostrarAviso(
-        "Esta variação está sem estoque.",
-        "error"
-      );
+      mostrarAviso("Esta variação está sem estoque.", "error");
       return;
     }
+
     if (!Number.isFinite(preco) || preco < 0) {
-      alert("ERRO: Preço inválido.");
-      mostrarAviso(
-        "O produto possui um preço inválido.",
-        "error"
-      );
+      mostrarAviso("O produto possui um preço inválido.", "error");
       return;
     }
+
     const chave = chaveCarrinho(productId, sku);
-    
+
+    const imagem = obterImagemProduto(produto, variante);
+
     const existente = state.carrinho.find(
       (item) => item.chave === chave
     );
+
     if (existente) {
       if (existente.quantidade + 1 > estoque) {
-        alert("ERRO: Quantidade maior que o estoque.");
         mostrarAviso(
           "Quantidade maior que o estoque disponível.",
           "error"
         );
         return;
       }
+
       existente.quantidade += 1;
       existente.estoqueDisponivel = estoque;
+
+      // Recupera a imagem caso o item antigo não tenha.
+      existente.imagem = existente.imagem || imagem;
+
     } else {
       const novoItem = {
         chave,
         productId,
         skuId: sku,
         sku: variante ? codigoSku(variante) : null,
+
         nome: nomeProduto(produto),
         categoria: categoriaProduto(produto),
         nomeVariante: variante ? nomeSku(variante) : null,
+
+        // IMAGEM DO PRODUTO
+        imagem,
+
         precoUnitario: preco,
         quantidade: 1,
         estoqueDisponivel: estoque,
       };
+
       state.carrinho.push(novoItem);
-      
     }
-    
+
     renderizarCarrinho();
-    
+
   } catch (error) {
-    alert(
-      "ERRO AO ADICIONAR AO CARRINHO:\n" +
-      (error?.message || String(error))
+    console.error(
+      "[PDV] Erro ao adicionar produto:",
+      error
     );
-    console.error("[PDV] Erro ao adicionar produto:", error);
+
+    mostrarAviso(
+      "Não foi possível adicionar o produto.",
+      "error"
+    );
   }
 }
+
 
 function alterarQuantidade(chave, variacao) {
   const item = state.carrinho.find((i) => i.chave === chave);
