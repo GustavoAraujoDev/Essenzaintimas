@@ -6,13 +6,6 @@
    ========================================================= */
 
 
-  const toast = new Toasty({
-  transition: "slideRightFade",
-  duration: 3500,
-  autoClose: true,
-  progressBar: true,
-  enableSounds: false
-});
 
   const API_BASE = "https://essenzaintimasapi.vercel.app";
 
@@ -105,6 +98,20 @@ async function requisicao(url, options = {}) {
 
   return data;
 }
+
+/* =====================================================
+   TOAST NOTIFICATIONS | ESSENZA PDV
+   Inicialização e configuração das notificações do sistema
+   Animação, duração, barra de progresso e efeitos sonoros
+===================================================== */
+
+const toast = new Toasty({
+  transition: "slideRightFade",
+  duration: 3500,
+  autoClose: true,
+  progressBar: true,
+  enableSounds: false
+});
 
 /* =========================================================
    PRODUTOS E VARIAÇÕES
